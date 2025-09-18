@@ -1,0 +1,57 @@
+name: Continuous Deployment
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+    
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install and build
+        run: |
+          npm ci
+          npx turbo build
+
+      # Deploy frontend to Vercel
+      - name: Deploy Frontend to Vercel
+        uses: amondnet/vercel-action@v25
+        with:
+          vercel-token: ${{ secrets.VERCEL_TOKEN }}
+          vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
+          vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
+          working-directory: apps/web
+          vercel-args: '--prod'
+
+      # Deploy backend to Railway
+      - name: Deploy Backend to Railway
+        uses: railway-dev/railway@v1.0.6
+        with:
+          command: 'up --service gate-tracker-api'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+          
+      # Deploy PDF worker to Railway
+      - name: Deploy PDF Worker to Railway
+        uses: railway-dev/railway@v1.0.6
+        with:
+          command: 'up --service gate-tracker-worker'
+        env:
+          RAILWAY_TOKEN: ${{ secrets.RAILWAY_TOKEN }}
+
+      - name: Notify deployment success
+        run: |
+          echo "🚀 Deployment completed successfully!"
+          echo "Frontend: https://gate-tracker.vercel.app"
+          echo "API: https://gate-tracker-api.railway.app"

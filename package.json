@@ -1,0 +1,45 @@
+{
+  "name": "gate-tracker",
+  "version": "1.0.0",
+  "description": "GATE CSE 2026 Study Progress Tracker with girlfriend motivation system",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "test": "turbo run test",
+    "test:watch": "turbo run test:watch",
+    "test:coverage": "turbo run test:coverage",
+    "lint": "turbo run lint",
+    "type-check": "turbo run type-check",
+    "db:migrate": "turbo run db:migrate",
+    "db:generate": "turbo run db:generate",
+    "db:deploy": "cd packages/database && npx prisma migrate deploy",
+    "security:scan": "npm audit && snyk test",
+    "performance:test": "lighthouse-ci",
+    "clean": "turbo run clean",
+    "start:api": "NODE_ENV=production node apps/api/dist/index.js",
+    "start:worker": "NODE_ENV=production NODE_ROLE=worker node apps/api/dist/index.js",
+    "worker:pdf": "NODE_ENV=development tsx apps/api/workers/pdf-worker.ts"
+  },
+  "devDependencies": {
+    "@types/node": "^20.8.0",
+    "turbo": "^1.10.0",
+    "typescript": "^5.2.0",
+    "eslint": "^8.50.0",
+    "@typescript-eslint/eslint-plugin": "^6.7.0",
+    "@typescript-eslint/parser": "^6.7.0",
+    "prettier": "^3.0.0",
+    "jest": "^29.7.0",
+    "@types/jest": "^29.5.0",
+    "snyk": "^1.1200.0",
+    "@lhci/cli": "^0.12.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

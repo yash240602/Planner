@@ -1,0 +1,184 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  password  String
+  timezone  String   @default("Asia/Kolkata")
+  xp        Int      @default(0)
+  level     Int      @default(1)
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  // Relations
+  studySessions   StudySession[]
+  spacedReviews   SpacedReview[]
+  sharedProgress  SharedProgress[]
+  achievements    Achievement[]
+  calendarPdfs    CalendarPdf[]
+
+  @@map("users")
+}
+
+model StudySession {
+  id           String    @id @default(cuid())
+  userId       String    @map("user_id")
+  date         DateTime  @db.Date
+  gateTopic    String?   @map("gate_topic")
+  dsaProblems  Int       @default(0) @map("dsa_problems")
+  mlConcept    String?   @map("ml_concept")
+  javaTask     String?   @map("java_task")
+  gymTiming    GymTiming @default(NONE) @map("gym_timing")
+  energyBefore Int?      @map("energy_before")
+  energyAfter  Int?      @map("energy_after")
+  dailyWin     String?   @map("daily_win")
+  studyBlocks  Int       @default(0) @map("study_blocks")
+  totalMinutes Int       @default(0) @map("total_minutes")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, date])
+  @@index([userId])
+  @@index([date])
+  @@index([userId, date])
+  @@index([createdAt])
+  @@map("study_sessions")
+}
+
+model SpacedReview {
+  id            String       @id @default(cuid())
+  userId        String       @map("user_id")
+  topic         String
+  subjectType   SubjectType  @map("subject_type")
+  firstLearned  DateTime     @db.Date @map("first_learned")
+  nextReview    DateTime     @db.Date @map("next_review")
+  intervalDays  Int          @map("interval_days")
+  accuracyScore Int          @default(0) @map("accuracy_score")
+  masteryLevel  MasteryLevel @default(LEARNING) @map("mastery_level")
+  reviewCount   Int          @default(0) @map("review_count")
+  createdAt     DateTime     @default(now()) @map("created_at")
+  updatedAt     DateTime     @updatedAt @map("updated_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([nextReview])
+  @@index([userId, nextReview])
+  @@index([masteryLevel])
+  @@index([subjectType])
+  @@map("spaced_reviews")
+}
+
+model SharedProgress {
+  id              String    @id @default(cuid())
+  userId          String    @map("user_id")
+  girlfriendToken String    @unique @map("girlfriend_token")
+  girlfriendName  String    @map("girlfriend_name")
+  permissions     Json      @default("{}")
+  isActive        Boolean   @default(true) @map("is_active")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  expiresAt       DateTime  @map("expires_at")
+  revokedAt       DateTime? @map("revoked_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("shared_progress")
+}
+
+model Achievement {
+  id                  String          @id @default(cuid())
+  userId              String          @map("user_id")
+  badgeType           BadgeType       @map("badge_type")
+  streakCount         Int             @default(0) @map("streak_count")
+  celebrationMessage  String?         @map("celebration_message")
+  xpReward            Int             @default(0) @map("xp_reward")
+  earnedAt            DateTime        @default(now()) @map("earned_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([earnedAt])
+  @@index([badgeType])
+  @@index([userId, earnedAt])
+  @@map("achievements")
+}
+
+model CalendarPdf {
+  id       String       @id @default(cuid())
+  userId   String       @map("user_id")
+  month    Int
+  year     Int
+  pdfUrl   String       @map("pdf_url")
+  format   CalendarSize @default(A3)
+  checksum String
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  // Relations
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, month, year, format])
+  @@map("calendar_pdfs")
+}
+
+// Enums
+enum GymTiming {
+  NONE
+  MORNING
+  EVENING
+
+  @@map("gym_timing")
+}
+
+enum SubjectType {
+  GATE_THEORY
+  DSA_PRACTICE
+  ML_LEARNING
+  JAVA_BACKEND
+
+  @@map("subject_type")
+}
+
+enum MasteryLevel {
+  LEARNING
+  REVIEWING
+  MASTERED
+
+  @@map("mastery_level")
+}
+
+enum BadgeType {
+  STREAK_7
+  STREAK_30
+  PERFECT_WEEK
+  MONTHLY_CHAMPION
+  EARLY_BIRD
+  NIGHT_OWL
+  GYM_WARRIOR
+  CONSISTENCY_KING
+
+  @@map("badge_type")
+}
+
+enum CalendarSize {
+  A2
+  A3
+
+  @@map("calendar_size")
+}

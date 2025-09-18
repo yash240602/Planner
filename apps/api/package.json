@@ -1,0 +1,30 @@
+{
+  "name": "@gate-tracker/api",
+  "version": "1.0.0",
+  "scripts": {
+    "predev": "node ../../scripts/kill-ports.js 3001",
+    "dev": "tsx src/server.ts",
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "test": "jest",
+    "type-check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "fastify": "^4.27.2",
+    "@fastify/cors": "^8.4.0",
+    "@fastify/helmet": "^11.1.1",
+    "@fastify/rate-limit": "^8.0.0",
+    "@fastify/jwt": "^6.7.1",
+    "zod": "^3.23.8",
+    "bcryptjs": "^2.4.3",
+    "@gate-tracker/database": "file:../../packages/database",
+    "@gate-tracker/shared": "file:../../packages/shared"
+  },
+  "devDependencies": {
+    "@types/node": "^20.14.10",
+    "@types/bcryptjs": "^2.4.6",
+    "tsx": "^4.16.2",
+    "typescript": "^5.4.5",
+    "ts-node": "^10.9.2"
+  }
+}
